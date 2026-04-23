@@ -1,0 +1,68 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}All Quizzes — QuizMaster Pro{% endblock %}
+{% block page_title %}Browse Quizzes{% endblock %}
+
+{% block content %}
+<div class="stagger">
+  <!-- SEARCH & FILTER -->
+  <div class="card mb-16">
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search quizzes..." class="form-control" style="max-width:280px;">
+      <select name="category" class="form-control" style="max-width:200px;">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      {% if search or selected_category %}
+        <a href="{% url 'quiz_list' %}" class="btn btn-outline">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- QUIZ GRID -->
+  {% if quizzes %}
+    <div class="grid grid-auto">
+      {% for quiz in quizzes %}
+      <div data-searchable>
+        <div class="quiz-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div class="quiz-title">{{ quiz.title }}</div>
+            {% if quiz.id in attempted_ids %}
+              <span class="badge badge-success" style="flex-shrink:0;">✓ Done</span>
+            {% else %}
+              <span class="badge badge-accent" style="flex-shrink:0;">New</span>
+            {% endif %}
+          </div>
+          <div class="quiz-meta">
+            <span class="meta-chip">⏱ {{ quiz.time_limit }}m</span>
+            <span class="meta-chip">❓ {{ quiz.q_count }} Qs</span>
+            <span class="meta-chip">⭐ {{ quiz.total_marks }} marks</span>
+            {% if quiz.category %}<span class="meta-chip">🏷 {{ quiz.category }}</span>{% endif %}
+          </div>
+          {% if quiz.description %}
+            <p style="font-size:13px;color:var(--text3);margin-bottom:14px;line-height:1.5;">{{ quiz.description|truncatewords:18 }}</p>
+          {% endif %}
+          <div class="flex-between">
+            <div style="font-size:12px;color:var(--text3);">Pass: {{ quiz.pass_percentage }}%</div>
+            {% if quiz.id in attempted_ids %}
+              <a href="{% url 'result' quiz.id %}" class="btn btn-outline btn-sm">View Result</a>
+            {% else %}
+              <a href="{% url 'attempt_quiz' quiz.id %}" class="btn btn-primary btn-sm">Start →</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:8px;">No quizzes found</h3>
+      <p>Try adjusting your search or check back later.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

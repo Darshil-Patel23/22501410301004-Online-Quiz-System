@@ -1,0 +1,73 @@
+{% extends 'quiz_app/base.html' %}
+{% load static %}
+
+{% block title %}Register — QuizMaster Pro{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card animate-scale-in" style="max-width:500px;">
+    <div class="auth-logo">
+      <div class="logo-icon" style="width:52px;height:52px;font-size:26px;margin:0 auto 12px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7c6af7,#f5c842);">⚡</div>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Join QuizMaster Pro today</p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="invalid-feedback">{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="invalid-feedback">{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-group mt-12">
+        <label class="form-label">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="invalid-feedback">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="invalid-feedback">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Account Role</label>
+        {{ form.role }}
+        <div class="form-text">Choose Student to take quizzes, or Admin/Teacher to create them.</div>
+      </div>
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div class="invalid-feedback">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Confirm Password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div class="invalid-feedback">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-16" style="width:100%;justify-content:center;padding:12px;">
+        Create My Account →
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <p style="text-align:center;font-size:14px;color:var(--text3);">
+      Already have an account? <a href="{% url 'login' %}" style="color:var(--accent2);">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

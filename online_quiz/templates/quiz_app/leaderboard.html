@@ -1,0 +1,106 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Leaderboard — {{ quiz.title }}{% endblock %}
+{% block page_title %}Leaderboard{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'result' quiz.id %}" class="btn btn-outline btn-sm">My Result</a>
+{% endblock %}
+
+{% block content %}
+<div class="stagger">
+  <div style="text-align:center;margin-bottom:24px;">
+    <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;">🏆 {{ quiz.title }}</h2>
+    <p style="color:var(--text3);margin-top:4px;">{{ results.count }} student{{ results.count|pluralize }} attempted</p>
+  </div>
+
+  <!-- TOP 3 PODIUM -->
+  {% if results.count >= 3 %}
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-bottom:32px;">
+    <!-- 2nd -->
+    {% with r=results.1 %}
+    <div style="text-align:center;flex:1;max-width:160px;">
+      <div style="width:48px;height:48px;background:linear-gradient(135deg,#c0c0c0,#a8a8a8);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#0d0f14;">{{ r.student.first_name|first|default:r.student.username|first|upper }}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text2);">{{ r.student.get_full_name|default:r.student.username|truncatechars:14 }}</div>
+      <div style="font-size:20px;margin:4px 0;">🥈</div>
+      <div style="padding:20px 8px 8px;background:linear-gradient(180deg,rgba(192,192,192,0.15),transparent);border:1px solid rgba(192,192,192,0.2);border-radius:8px 8px 0 0;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;">{{ r.score }}<span style="font-size:11px;color:var(--text3);">/{{ r.total_marks }}</span></div>
+    </div>
+    {% endwith %}
+    <!-- 1st -->
+    {% with r=results.0 %}
+    <div style="text-align:center;flex:1;max-width:180px;">
+      <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--gold),#e8a800);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#0d0f14;box-shadow:0 4px 20px var(--gold-glow);">{{ r.student.first_name|first|default:r.student.username|first|upper }}</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text);">{{ r.student.get_full_name|default:r.student.username|truncatechars:16 }}</div>
+      <div style="font-size:24px;margin:4px 0;">🥇</div>
+      <div style="padding:28px 8px 8px;background:linear-gradient(180deg,rgba(245,200,66,0.12),transparent);border:1px solid rgba(245,200,66,0.25);border-radius:8px 8px 0 0;font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:var(--gold);">{{ r.score }}<span style="font-size:12px;color:var(--text3);">/{{ r.total_marks }}</span></div>
+    </div>
+    {% endwith %}
+    <!-- 3rd -->
+    {% with r=results.2 %}
+    <div style="text-align:center;flex:1;max-width:160px;">
+      <div style="width:44px;height:44px;background:linear-gradient(135deg,#cd7f32,#b8722c);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:white;">{{ r.student.first_name|first|default:r.student.username|first|upper }}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text2);">{{ r.student.get_full_name|default:r.student.username|truncatechars:12 }}</div>
+      <div style="font-size:18px;margin:4px 0;">🥉</div>
+      <div style="padding:16px 8px 8px;background:linear-gradient(180deg,rgba(205,127,50,0.1),transparent);border:1px solid rgba(205,127,50,0.2);border-radius:8px 8px 0 0;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;">{{ r.score }}<span style="font-size:10px;color:var(--text3);">/{{ r.total_marks }}</span></div>
+    </div>
+    {% endwith %}
+  </div>
+  {% endif %}
+
+  <!-- FULL TABLE -->
+  <div class="card">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Student</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Correct</th>
+            <th>Time Taken</th>
+            <th>Grade</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in results %}
+          <tr class="{% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %} {% if my_result and result.id == my_result.id %}{% endif %}" style="{% if my_result and result.id == my_result.id %}outline:2px solid var(--accent);outline-offset:-2px;{% endif %}">
+            <td>
+              <span class="rank-medal">
+                {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}<span style="font-family:'JetBrains Mono',monospace;font-size:13px;">#{{ forloop.counter }}</span>{% endif %}
+              </span>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="avatar" style="width:28px;height:28px;font-size:11px;">{{ result.student.first_name|first|default:result.student.username|first|upper }}</div>
+                <span style="font-weight:600;">{{ result.student.get_full_name|default:result.student.username }}
+                  {% if my_result and result.id == my_result.id %}<span class="badge badge-accent" style="margin-left:6px;font-size:9px;">You</span>{% endif %}
+                </span>
+              </div>
+            </td>
+            <td class="mono">{{ result.score }}/{{ result.total_marks }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="progress-bar-wrap" style="width:60px;">
+                  <div class="progress-bar-fill" style="width:{{ result.percentage }}%;{% if result.percentage >= 70 %}background:var(--green){% elif result.percentage >= 40 %}background:var(--gold){% else %}background:var(--red){% endif %}"></div>
+                </div>
+                <span class="mono text-sm">{{ result.percentage }}%</span>
+              </div>
+            </td>
+            <td style="color:var(--green);">{{ result.correct_answers }}</td>
+            <td class="mono text-sm text-muted">
+              {% if result.time_taken %}{{ result.time_taken|floatformat:0 }}s{% else %}—{% endif %}
+            </td>
+            <td><span class="badge badge-accent">{{ result.get_grade }}</span></td>
+            <td>{% if result.passed %}<span class="badge badge-success">Passed</span>{% else %}<span class="badge badge-danger">Failed</span>{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3);">No attempts yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

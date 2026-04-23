@@ -1,0 +1,29 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Confirm Delete — QuizMaster Pro{% endblock %}
+{% block page_title %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:0 auto;">
+  <div class="card animate-scale-in" style="border-color:rgba(248,113,113,0.3);text-align:center;">
+    <div style="font-size:48px;margin-bottom:16px;">🗑️</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;color:var(--red);">Delete {{ type }}</h2>
+    <p style="color:var(--text2);margin-bottom:6px;">You are about to permanently delete:</p>
+    <div style="padding:14px 20px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);margin:16px 0;font-weight:600;font-size:16px;">
+      "{{ object }}"
+    </div>
+    <p style="color:var(--red);font-size:13px;margin-bottom:24px;">
+      ⚠️ This action cannot be undone. All associated data (questions, results) will be permanently removed.
+    </p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="btn btn-outline">Cancel</a>
+      <form method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger" style="background:var(--red);color:white;">
+          Yes, Delete Permanently
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

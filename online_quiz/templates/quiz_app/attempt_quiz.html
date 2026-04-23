@@ -1,0 +1,111 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}{{ quiz.title }} — QuizMaster Pro{% endblock %}
+{% block page_title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<form method="post" id="quizForm" onsubmit="return confirmSubmit()">
+  {% csrf_token %}
+  <input type="hidden" name="start_time" id="startTimeInput" value="">
+
+  <!-- TIMER BAR -->
+  <div class="quiz-timer">
+    <div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:2px;">Time Remaining</div>
+      <div class="timer-display" id="timerDisplay">{{ quiz.time_limit }}:00</div>
+    </div>
+    <div style="flex:1;">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="timerProgress" style="width:100%;"></div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:2px;">Progress</div>
+      <div id="progressLabel" style="font-size:13px;font-weight:600;color:var(--text2);">0 / {{ questions|length }} answered</div>
+    </div>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div style="margin-bottom:80px;">
+    {% for question in questions %}
+    <div class="question-card" id="qcard-{{ question.id }}">
+      <div class="question-number">Question {{ forloop.counter }} of {{ questions|length }}</div>
+      <div class="question-text">{{ question.question_text }}</div>
+      <div class="options-grid">
+        <label class="option-label" onclick="selectOption(this)">
+          <input type="radio" name="question_{{ question.id }}" value="1">
+          <div class="option-dot">A</div>
+          <span>{{ question.option1 }}</span>
+        </label>
+        <label class="option-label" onclick="selectOption(this)">
+          <input type="radio" name="question_{{ question.id }}" value="2">
+          <div class="option-dot">B</div>
+          <span>{{ question.option2 }}</span>
+        </label>
+        <label class="option-label" onclick="selectOption(this)">
+          <input type="radio" name="question_{{ question.id }}" value="3">
+          <div class="option-dot">C</div>
+          <span>{{ question.option3 }}</span>
+        </label>
+        <label class="option-label" onclick="selectOption(this)">
+          <input type="radio" name="question_{{ question.id }}" value="4">
+          <div class="option-dot">D</div>
+          <span>{{ question.option4 }}</span>
+        </label>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- SUBMIT BUTTON (STICKY) -->
+  <div style="position:fixed;bottom:0;left:260px;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;z-index:50;">
+    <div>
+      <div id="submitProgress" style="font-size:14px;color:var(--text2);">
+        <span id="answeredCount">0</span> of {{ questions|length }} questions answered
+      </div>
+      {% if quiz.negative_marking %}
+        <div style="font-size:12px;color:var(--red);margin-top:2px;">⚠️ Negative marking: -{{ quiz.negative_marks }} per wrong answer</div>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn btn-gold btn-lg" id="submitBtn">
+      🚀 Submit Quiz
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectOption(label) {
+  const name = label.querySelector('input[type=radio]').name;
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+    r.closest('.option-label').classList.remove('selected');
+  });
+  label.classList.add('selected');
+  label.querySelector('input[type=radio]').checked = true;
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = {{ questions|length }};
+  const answered = new Set();
+  document.querySelectorAll('input[type="radio"]:checked').forEach(r => answered.add(r.name));
+  const count = answered.size;
+  document.getElementById('answeredCount').textContent = count;
+  document.getElementById('progressLabel').textContent = `${count} / ${total} answered`;
+}
+
+function confirmSubmit() {
+  const total = {{ questions|length }};
+  const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+  const unanswered = total - answered;
+  if (unanswered > 0) {
+    return confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`);
+  }
+  return true;
+}
+
+// Init timer
+initTimer({{ time_limit_seconds }});
+</script>
+{% endblock %}

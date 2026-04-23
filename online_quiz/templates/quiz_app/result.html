@@ -1,0 +1,140 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Result — {{ quiz.title }}{% endblock %}
+{% block page_title %}Quiz Result{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'leaderboard' quiz.id %}" class="btn btn-outline btn-sm">🏆 Leaderboard</a>
+  <a href="{% url 'student_dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div class="stagger">
+
+  <!-- RESULT HERO -->
+  <div class="card mb-16" style="background:linear-gradient(135deg,var(--surface) 0%,{% if result.passed %}rgba(52,211,153,0.05){% else %}rgba(248,113,113,0.05){% endif %} 100%);border-color:{% if result.passed %}rgba(52,211,153,0.2){% else %}rgba(248,113,113,0.2){% endif %};">
+    <div class="result-hero">
+
+      <!-- SCORE RING -->
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="track" cx="80" cy="80" r="66"/>
+          <circle class="fill" id="scoreCircle" cx="80" cy="80" r="66"/>
+        </svg>
+        <div class="score-text">
+          <div class="score-pct {% if result.passed %}text-green{% else %}text-red{% endif %}">{{ result.percentage }}%</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Score</div>
+        </div>
+      </div>
+
+      <h1 style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px;">
+        {% if result.passed %}🎉 Congratulations!{% else %}Keep Practicing!{% endif %}
+      </h1>
+      <p style="color:var(--text3);margin-bottom:20px;">{{ quiz.title }}</p>
+
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 20px;background:{% if result.passed %}rgba(52,211,153,0.1){% else %}rgba(248,113,113,0.1){% endif %};border:1px solid {% if result.passed %}rgba(52,211,153,0.3){% else %}rgba(248,113,113,0.3){% endif %};border-radius:99px;font-weight:700;color:{% if result.passed %}var(--green){% else %}var(--red){% endif %}">
+        {% if result.passed %}✓ Passed{% else %}✗ Failed{% endif %}
+        · Grade {{ grade }}
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="grid grid-4 mb-16">
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#7c6af7,#9b8cf9);">
+      <div class="stat-value text-accent">{{ result.score }}/{{ result.total_marks }}</div>
+      <div class="stat-label">Final Score</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#34d399,#059669);">
+      <div class="stat-value text-green">{{ result.correct_answers }}</div>
+      <div class="stat-label">Correct</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#f87171,#dc2626);">
+      <div class="stat-value text-red">{{ result.wrong_answers }}</div>
+      <div class="stat-label">Wrong</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#f5c842,#e8a800);">
+      <div class="stat-value text-gold">#{{ rank }}</div>
+      <div class="stat-label">Rank of {{ total_attempts }}</div>
+    </div>
+  </div>
+
+  <!-- ANSWER REVIEW -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📝 Answer Review</span>
+      <span style="font-size:13px;color:var(--text3);">{{ result.unattempted }} unattempted</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      {% for answer in answers %}
+      <div style="padding:16px;background:var(--bg3);border:1px solid {% if answer.is_correct %}rgba(52,211,153,0.3){% elif not answer.selected_option %}var(--border){% else %}rgba(248,113,113,0.3){% endif %};border-radius:var(--radius-sm);border-left:4px solid {% if answer.is_correct %}var(--green){% elif not answer.selected_option %}var(--border2){% else %}var(--red){% endif %};">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
+          <div style="font-size:15px;font-weight:500;color:var(--text);">{{ forloop.counter }}. {{ answer.question.question_text }}</div>
+          <div style="flex-shrink:0;">
+            {% if answer.is_correct %}
+              <span class="badge badge-success">✓ Correct</span>
+            {% elif not answer.selected_option %}
+              <span class="badge" style="background:rgba(99,109,132,0.2);color:var(--text3);border:1px solid var(--border);">Skipped</span>
+            {% else %}
+              <span class="badge badge-danger">✗ Wrong</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% with q=answer.question %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+          <div style="padding:6px 10px;border-radius:6px;font-size:13px;
+            {% if q.correct_option == '1' %}background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:var(--green);
+            {% elif answer.selected_option == '1' and not answer.is_correct %}background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);color:var(--red);
+            {% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+            <strong>A.</strong> {{ q.option1 }}
+            {% if q.correct_option == '1' %}<span style="float:right;">✓</span>{% endif %}
+            {% if answer.selected_option == '1' and answer.selected_option != q.correct_option %}<span style="float:right;">✗</span>{% endif %}
+          </div>
+          <div style="padding:6px 10px;border-radius:6px;font-size:13px;
+            {% if q.correct_option == '2' %}background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:var(--green);
+            {% elif answer.selected_option == '2' and not answer.is_correct %}background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);color:var(--red);
+            {% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+            <strong>B.</strong> {{ q.option2 }}
+            {% if q.correct_option == '2' %}<span style="float:right;">✓</span>{% endif %}
+            {% if answer.selected_option == '2' and answer.selected_option != q.correct_option %}<span style="float:right;">✗</span>{% endif %}
+          </div>
+          <div style="padding:6px 10px;border-radius:6px;font-size:13px;
+            {% if q.correct_option == '3' %}background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:var(--green);
+            {% elif answer.selected_option == '3' and not answer.is_correct %}background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);color:var(--red);
+            {% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+            <strong>C.</strong> {{ q.option3 }}
+            {% if q.correct_option == '3' %}<span style="float:right;">✓</span>{% endif %}
+            {% if answer.selected_option == '3' and answer.selected_option != q.correct_option %}<span style="float:right;">✗</span>{% endif %}
+          </div>
+          <div style="padding:6px 10px;border-radius:6px;font-size:13px;
+            {% if q.correct_option == '4' %}background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:var(--green);
+            {% elif answer.selected_option == '4' and not answer.is_correct %}background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);color:var(--red);
+            {% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+            <strong>D.</strong> {{ q.option4 }}
+            {% if q.correct_option == '4' %}<span style="float:right;">✓</span>{% endif %}
+            {% if answer.selected_option == '4' and answer.selected_option != q.correct_option %}<span style="float:right;">✗</span>{% endif %}
+          </div>
+        </div>
+        {% endwith %}
+
+        {% if answer.question.explanation %}
+          <div style="padding:8px 12px;background:rgba(124,106,247,0.08);border-radius:6px;font-size:12px;color:var(--text3);">
+            💡 <strong>Explanation:</strong> {{ answer.question.explanation }}
+          </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  animateScoreRing({{ result.percentage }});
+});
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Add Question — {{ quiz.title }}{% endblock %}
+{% block page_title %}
+  {% if question %}Edit Question{% else %}Add Question{% endif %}
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'quiz_detail_admin' quiz.id %}" class="btn btn-outline btn-sm">← Back to Quiz</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;">
+
+  <!-- FORM -->
+  <div class="card animate-fade-up">
+    <div style="margin-bottom:20px;">
+      <h2 style="font-size:16px;font-weight:700;font-family:'Syne',sans-serif;">
+        {% if question %}Edit Question{% else %}New Question for "{{ quiz.title }}"{% endif %}
+      </h2>
+      <p style="font-size:13px;color:var(--text3);margin-top:4px;">
+        {{ quiz.question_count }} questions added so far
+      </p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Question Text *</label>
+        {{ form.question_text }}
+        {% if form.question_text.errors %}<div class="invalid-feedback">{{ form.question_text.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="divider"></div>
+      <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:12px;">Answer Options</p>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(124,106,247,0.2);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent2);flex-shrink:0;">A</div>
+          {{ form.option1 }}
+          {% if form.option1.errors %}<div class="invalid-feedback">{{ form.option1.errors.0 }}</div>{% endif %}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(96,165,250,0.2);border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue);flex-shrink:0;">B</div>
+          {{ form.option2 }}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(52,211,153,0.2);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green);flex-shrink:0;">C</div>
+          {{ form.option3 }}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(245,200,66,0.2);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0;">D</div>
+          {{ form.option4 }}
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Correct Answer *</label>
+          {{ form.correct_option }}
+          {% if form.correct_option.errors %}<div class="invalid-feedback">{{ form.correct_option.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Marks for this Question</label>
+          {{ form.marks }}
+        </div>
+      </div>
+
+      <div class="form-group mt-12">
+        <label class="form-label">Order / Position</label>
+        {{ form.order }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Explanation (Optional)</label>
+        {{ form.explanation }}
+        <div class="form-text">Shown to students after they submit the quiz</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="flex-gap" style="justify-content:flex-end;">
+        {% if not question %}
+        <button type="submit" name="add_another" class="btn btn-outline">Add & Next</button>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">
+          {% if question %}💾 Save Question{% else %}Add Question{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- QUESTION LIST SIDEBAR -->
+  <div class="card" style="position:sticky;top:80px;">
+    <div class="card-header" style="padding-bottom:12px;margin-bottom:12px;">
+      <span class="card-title" style="font-size:13px;">Questions ({{ questions|length }})</span>
+    </div>
+    {% if questions %}
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:500px;overflow-y:auto;">
+        {% for q in questions %}
+        <div style="padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);{% if question and question.id == q.id %}border-color:var(--accent);{% endif %}">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:3px;">Q{{ q.order }}</div>
+          <div style="font-size:13px;font-weight:500;color:var(--text2);">{{ q.question_text|truncatechars:55 }}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <a href="{% url 'edit_question' q.id %}" style="font-size:11px;color:var(--accent2);">Edit</a>
+            <span style="color:var(--border2);">|</span>
+            <a href="{% url 'delete_question' q.id %}" style="font-size:11px;color:var(--red);" onclick="return confirm('Delete this question?')">Delete</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="font-size:13px;color:var(--text3);text-align:center;padding:20px 0;">No questions yet</p>
+    {% endif %}
+    <div class="mt-12">
+      <a href="{% url 'quiz_detail_admin' quiz.id %}" class="btn btn-outline" style="width:100%;justify-content:center;font-size:13px;">View Quiz Details</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

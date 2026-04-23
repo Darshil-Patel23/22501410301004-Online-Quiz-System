@@ -1,0 +1,128 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Dashboard — QuizMaster Pro{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'quiz_list' %}" class="btn btn-outline btn-sm">Browse All Quizzes</a>
+{% endblock %}
+
+{% block content %}
+<div class="stagger">
+
+  <!-- STATS -->
+  <div class="grid grid-3" style="margin-bottom:24px;">
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#7c6af7,#9b8cf9);">
+      <div class="stat-value text-accent">{{ total_attempted }}</div>
+      <div class="stat-label">Quizzes Taken</div>
+      <div class="stat-icon">✏️</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#34d399,#059669);">
+      <div class="stat-value text-green">{{ passed }}</div>
+      <div class="stat-label">Quizzes Passed</div>
+      <div class="stat-icon">🏆</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#f5c842,#e8a800);">
+      <div class="stat-value text-gold">{{ avg_score }}%</div>
+      <div class="stat-label">Avg Score</div>
+      <div class="stat-icon">📈</div>
+    </div>
+  </div>
+
+  <!-- AVAILABLE QUIZZES -->
+  <div class="card mb-16">
+    <div class="card-header">
+      <span class="card-title">🎯 Available Quizzes</span>
+      <a href="{% url 'quiz_list' %}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if available_quizzes %}
+      <div class="grid grid-auto">
+        {% for quiz in available_quizzes %}
+        <div class="quiz-card">
+          <div class="quiz-title">{{ quiz.title }}</div>
+          <div class="quiz-meta">
+            <span class="meta-chip">⏱ {{ quiz.time_limit }}m</span>
+            <span class="meta-chip">❓ {{ quiz.q_count }} questions</span>
+            <span class="meta-chip">⭐ {{ quiz.total_marks }} marks</span>
+            {% if quiz.category %}<span class="meta-chip">🏷 {{ quiz.category }}</span>{% endif %}
+          </div>
+          {% if quiz.description %}
+            <p style="font-size:13px;color:var(--text3);margin-bottom:14px;line-height:1.5;">{{ quiz.description|truncatewords:20 }}</p>
+          {% endif %}
+          <div class="flex-between">
+            <div>
+              <span class="badge badge-success">Available</span>
+              {% if quiz.negative_marking %}<span class="badge badge-warning ms-4">-ve marks</span>{% endif %}
+            </div>
+            <a href="{% url 'attempt_quiz' quiz.id %}" class="btn btn-primary btn-sm">Start Quiz →</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🎉</div>
+        <h3 style="font-family:'Syne',sans-serif;margin-bottom:8px;">All caught up!</h3>
+        <p>You've attempted all available quizzes. Check back later for new ones.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- MY RESULTS -->
+  {% if my_results %}
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📊 My Recent Results</span>
+      <a href="{% url 'my_results' %}" class="btn btn-outline btn-sm">All Results</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Quiz</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in my_results|slice:":6" %}
+          <tr>
+            <td><strong>{{ result.quiz.title }}</strong></td>
+            <td class="mono">{{ result.score }}/{{ result.total_marks }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="progress-bar-wrap" style="width:80px;flex-shrink:0;">
+                  <div class="progress-bar-fill" style="width:{{ result.percentage }}%;{% if result.percentage >= 70 %}background:var(--green){% elif result.percentage >= 40 %}background:var(--gold){% else %}background:var(--red){% endif %}"></div>
+                </div>
+                <span class="mono text-sm">{{ result.percentage }}%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-accent">{{ result.get_grade }}</span></td>
+            <td>
+              {% if result.passed %}
+                <span class="badge badge-success">✓ Passed</span>
+              {% else %}
+                <span class="badge badge-danger">✗ Failed</span>
+              {% endif %}
+            </td>
+            <td class="text-muted text-sm">{{ result.date_attempted|date:"d M Y" }}</td>
+            <td>
+              <div class="flex-gap">
+                <a href="{% url 'result' result.quiz.id %}" class="btn btn-outline btn-sm">Review</a>
+                <a href="{% url 'leaderboard' result.quiz.id %}" class="btn btn-outline btn-sm">🏆</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

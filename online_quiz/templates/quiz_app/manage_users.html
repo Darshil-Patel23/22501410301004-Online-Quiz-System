@@ -1,0 +1,139 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Manage Users — QuizMaster Pro{% endblock %}
+{% block page_title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="stagger">
+
+  <!-- STATS -->
+  <div class="grid grid-2 mb-16">
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#7c6af7,#9b8cf9);">
+      <div class="stat-value text-accent">{{ students.count }}</div>
+      <div class="stat-label">Total Students</div>
+      <div class="stat-icon">👨‍🎓</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#f5c842,#e8a800);">
+      <div class="stat-value text-gold">{{ admins.count }}</div>
+      <div class="stat-label">Admins / Teachers</div>
+      <div class="stat-icon">👨‍💼</div>
+    </div>
+  </div>
+
+  <!-- STUDENTS -->
+  <div class="card mb-16">
+    <div class="card-header">
+      <span class="card-title">👨‍🎓 Students</span>
+      <span class="badge badge-accent">{{ students.count }} total</span>
+    </div>
+    {% if students %}
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Quizzes Attempted</th>
+              <th>Avg Score</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for profile in students %}
+            <tr>
+              <td class="mono text-muted">{{ forloop.counter }}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="avatar" style="width:30px;height:30px;font-size:12px;">
+                    {{ profile.user.first_name|first|default:profile.user.username|first|upper }}
+                  </div>
+                  <strong>{{ profile.user.get_full_name|default:"—" }}</strong>
+                </div>
+              </td>
+              <td class="mono text-sm">@{{ profile.user.username }}</td>
+              <td class="text-sm text-muted">{{ profile.user.email|default:"—" }}</td>
+              <td>
+                <span class="mono">{{ profile.user.results.count }}</span>
+              </td>
+              <td>
+                {% with results=profile.user.results.all %}
+                  {% if results %}
+                    {% with total=0 %}
+                      <span class="mono text-sm">
+                        {% for r in results %}{% endfor %}
+                        —
+                      </span>
+                    {% endwith %}
+                  {% else %}
+                    <span class="text-muted text-sm">No attempts</span>
+                  {% endif %}
+                {% endwith %}
+              </td>
+              <td class="text-sm text-muted">{{ profile.user.date_joined|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <p>No students registered yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ADMINS -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">👨‍💼 Admins / Teachers</span>
+      <span class="badge badge-warning">{{ admins.count }} total</span>
+    </div>
+    {% if admins %}
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Quizzes Created</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for profile in admins %}
+            <tr>
+              <td class="mono text-muted">{{ forloop.counter }}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="avatar" style="width:30px;height:30px;font-size:12px;background:linear-gradient(135deg,var(--gold),#e8a800);color:#0d0f14;">
+                    {{ profile.user.first_name|first|default:profile.user.username|first|upper }}
+                  </div>
+                  <strong>{{ profile.user.get_full_name|default:"—" }}</strong>
+                  {% if profile.user == request.user %}
+                    <span class="badge badge-accent" style="font-size:9px;">You</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="mono text-sm">@{{ profile.user.username }}</td>
+              <td class="text-sm text-muted">{{ profile.user.email|default:"—" }}</td>
+              <td><span class="mono">{{ profile.user.quizzes.count }}</span></td>
+              <td class="text-sm text-muted">{{ profile.user.date_joined|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>No other admins registered.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

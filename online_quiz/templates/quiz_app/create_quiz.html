@@ -1,0 +1,88 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}{{ title }} — QuizMaster Pro{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;">
+  <div class="card animate-fade-up">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Quiz Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="invalid-feedback">{{ form.title.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        {{ form.description }}
+      </div>
+
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Pass Percentage (%)</label>
+          {{ form.pass_percentage }}
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-12" style="gap:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Total Marks *</label>
+          {{ form.total_marks }}
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Time Limit (minutes) *</label>
+          {{ form.time_limit }}
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <label class="form-check">
+          {{ form.is_published }}
+          <span class="form-check-label">
+            <strong>Publish Quiz</strong>
+            <span style="display:block;font-size:12px;color:var(--text3);">Make this quiz visible to students</span>
+          </span>
+        </label>
+        <label class="form-check">
+          {{ form.negative_marking }}
+          <span class="form-check-label">
+            <strong>Negative Marking</strong>
+            <span style="display:block;font-size:12px;color:var(--text3);">Deduct marks for wrong answers</span>
+          </span>
+        </label>
+        <label class="form-check">
+          {{ form.shuffle_questions }}
+          <span class="form-check-label">
+            <strong>Shuffle Questions</strong>
+            <span style="display:block;font-size:12px;color:var(--text3);">Randomize question order for each attempt</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="form-group mt-12">
+        <label class="form-label">Negative Marks per Wrong Answer</label>
+        {{ form.negative_marks }}
+        <div class="form-text">Only applies if negative marking is enabled</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="flex-gap" style="justify-content:flex-end;">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          {% if quiz %}💾 Save Changes{% else %}Create Quiz →{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

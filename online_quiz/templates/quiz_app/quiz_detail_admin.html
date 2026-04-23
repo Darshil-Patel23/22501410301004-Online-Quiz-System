@@ -1,0 +1,162 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}{{ quiz.title }} — Admin{% endblock %}
+{% block page_title %}Quiz Details{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'add_question' quiz.id %}" class="btn btn-primary btn-sm">+ Add Question</a>
+  <a href="{% url 'edit_quiz' quiz.id %}" class="btn btn-outline btn-sm">Edit Quiz</a>
+{% endblock %}
+
+{% block content %}
+<div class="stagger">
+
+  <!-- QUIZ HEADER -->
+  <div class="card mb-16" style="background:linear-gradient(135deg,var(--surface) 0%,rgba(124,106,247,0.05) 100%);border-color:rgba(124,106,247,0.2);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <h1 style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;">{{ quiz.title }}</h1>
+          {% if quiz.is_published %}
+            <span class="badge badge-success">✓ Published</span>
+          {% else %}
+            <span class="badge badge-warning">Draft</span>
+          {% endif %}
+        </div>
+        {% if quiz.description %}
+          <p style="color:var(--text3);font-size:14px;max-width:600px;">{{ quiz.description }}</p>
+        {% endif %}
+        <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;">
+          <span class="meta-chip">⏱ {{ quiz.time_limit }} minutes</span>
+          <span class="meta-chip">❓ {{ quiz.question_count }} questions</span>
+          <span class="meta-chip">⭐ {{ quiz.total_marks }} total marks</span>
+          <span class="meta-chip">🏷 {{ quiz.category|default:"General" }}</span>
+          <span class="meta-chip">✅ Pass: {{ quiz.pass_percentage }}%</span>
+          {% if quiz.negative_marking %}<span class="meta-chip">⚠️ Negative marking</span>{% endif %}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a href="{% url 'delete_quiz' quiz.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete quiz \'{{ quiz.title }}\'? This cannot be undone.')">🗑 Delete</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="grid grid-4 mb-16">
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#7c6af7,#9b8cf9);">
+      <div class="stat-value text-accent">{{ results.count }}</div>
+      <div class="stat-label">Total Attempts</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#34d399,#059669);">
+      <div class="stat-value text-green">{{ pass_count }}</div>
+      <div class="stat-label">Passed</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#f87171,#dc2626);">
+      <div class="stat-value text-red">{{ fail_count }}</div>
+      <div class="stat-label">Failed</div>
+    </div>
+    <div class="stat-card" style="--accent-bar:linear-gradient(90deg,#f5c842,#e8a800);">
+      <div class="stat-value text-gold">{{ avg_score }}</div>
+      <div class="stat-label">Avg Score</div>
+    </div>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div class="card mb-16">
+    <div class="card-header">
+      <span class="card-title">❓ Questions ({{ questions.count }})</span>
+      <a href="{% url 'add_question' quiz.id %}" class="btn btn-primary btn-sm">+ Add Question</a>
+    </div>
+    {% if questions %}
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for question in questions %}
+        <div style="padding:16px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div style="flex:1;">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent2);margin-bottom:4px;">Q{{ question.order }} · {{ question.marks }} mark{% if question.marks != 1 %}s{% endif %}</div>
+              <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:10px;">{{ question.question_text }}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div style="padding:6px 10px;border-radius:6px;font-size:13px;{% if question.correct_option == '1' %}background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);{% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+                  <strong>A.</strong> {{ question.option1 }}{% if question.correct_option == '1' %} ✓{% endif %}
+                </div>
+                <div style="padding:6px 10px;border-radius:6px;font-size:13px;{% if question.correct_option == '2' %}background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);{% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+                  <strong>B.</strong> {{ question.option2 }}{% if question.correct_option == '2' %} ✓{% endif %}
+                </div>
+                <div style="padding:6px 10px;border-radius:6px;font-size:13px;{% if question.correct_option == '3' %}background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);{% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+                  <strong>C.</strong> {{ question.option3 }}{% if question.correct_option == '3' %} ✓{% endif %}
+                </div>
+                <div style="padding:6px 10px;border-radius:6px;font-size:13px;{% if question.correct_option == '4' %}background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);{% else %}background:var(--surface);border:1px solid var(--border);color:var(--text3);{% endif %}">
+                  <strong>D.</strong> {{ question.option4 }}{% if question.correct_option == '4' %} ✓{% endif %}
+                </div>
+              </div>
+              {% if question.explanation %}
+                <div style="margin-top:8px;padding:8px 12px;background:rgba(124,106,247,0.08);border-radius:6px;font-size:12px;color:var(--text3);">
+                  💡 {{ question.explanation }}
+                </div>
+              {% endif %}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+              <a href="{% url 'edit_question' question.id %}" class="btn btn-outline btn-sm">Edit</a>
+              <a href="{% url 'delete_question' question.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this question?')">Del</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">❓</div>
+        <h3 style="font-family:'Syne',sans-serif;margin-bottom:8px;">No questions yet</h3>
+        <a href="{% url 'add_question' quiz.id %}" class="btn btn-primary mt-12">Add First Question</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- RESULTS TABLE -->
+  {% if results %}
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📊 Student Results</span>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Student</th>
+            <th>Score</th>
+            <th>%</th>
+            <th>Correct</th>
+            <th>Wrong</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in results %}
+          <tr class="{% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+            <td>
+              {% if forloop.counter == 1 %}🥇
+              {% elif forloop.counter == 2 %}🥈
+              {% elif forloop.counter == 3 %}🥉
+              {% else %}#{{ forloop.counter }}{% endif %}
+            </td>
+            <td><strong>{{ result.student.get_full_name|default:result.student.username }}</strong></td>
+            <td class="mono">{{ result.score }}/{{ result.total_marks }}</td>
+            <td class="mono">{{ result.percentage }}%</td>
+            <td style="color:var(--green);">{{ result.correct_answers }}</td>
+            <td style="color:var(--red);">{{ result.wrong_answers }}</td>
+            <td><span class="badge badge-accent">{{ result.get_grade }}</span></td>
+            <td>{% if result.passed %}<span class="badge badge-success">Passed</span>{% else %}<span class="badge badge-danger">Failed</span>{% endif %}</td>
+            <td class="text-muted text-sm">{{ result.date_attempted|date:"d M, H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
